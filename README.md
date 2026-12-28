@@ -4,13 +4,13 @@ Find out what you can build today, what is already on the way and how many packs
 
 ## Install
 
-Run this from a project directory.
+For the latest version with supplier comparisons, run this from a project directory.
 
 ```sh
-npx skills add nexteverything.io
+npx skills add NextEverything/skills
 ```
 
-Alternatively install from GitHub with `npx skills add NextEverything/skills`. Choose one source. Add `--list` to preview. Review the [skill](skills/next-everything/SKILL.md) and [planner](skills/next-everything/scripts/plan.mjs) before installing. Choose the agent and scope in the installer. If you already have a custom skill named next-everything, check for conflicts before replacing it.
+The domain installer `npx skills add nexteverything.io` also provides the component catalog and stock planner. Check for `scripts/source.mjs` before using the supplier comparison. Install from one source. Add `--list` to preview. Review the [skill](skills/next-everything/SKILL.md) and [planner](skills/next-everything/scripts/plan.mjs) before installing. Choose the agent and scope in the installer. If you already have a custom skill named next-everything, check for conflicts before replacing it.
 
 ## Compare supplier offers for a shortage
 
