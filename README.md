@@ -4,16 +4,10 @@ Find out what you can build today, what is already on the way and how many packs
 
 ## Install
 
-Choose one source from a project directory.
+Run this from a project directory.
 
 ```sh
 npx skills add NextEverything/skills
-```
-
-The same skill is available through the Next Everything domain on clients supporting Agent Skills discovery 0.2.
-
-```sh
-npx skills add nexteverything.io
 ```
 
 Add `--list` to preview. Review the [skill](skills/next-everything/SKILL.md) and [planner](skills/next-everything/scripts/plan.mjs) before installing. Choose the agent and scope in the installer. If you already have a custom skill named next-everything, check for conflicts before replacing it.
