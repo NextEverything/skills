@@ -20,6 +20,25 @@ You have six usable screws. Buy one bag if you can wait, or two if you need to b
 
 The included Node.js 22+ planner reads local JSON, needs no account or external dependencies and makes no network requests. Your AI provider may process inputs you share. Keep private data out of public issues.
 
+## Example · How one screw changes the order
+
+A frame needs two brackets, four plates in total and ten screws. The workshop has five screws. Each bag holds five.
+
+| In stock | Reserved for another job | Free | Missing | Bags to buy |
+| ---: | ---: | ---: | ---: | ---: |
+| 5 | 0 | 5 | 5 | 1 |
+| 5 | 1 | 4 | 6 | 2 |
+
+From a checkout, run this [fictional example](examples/two-brackets.json) offline.
+
+```sh
+node skills/next-everything/scripts/plan.mjs examples/two-brackets.json
+```
+
+Set `reserved` to 0 in a copy and rerun it. For your own list, keep stock and pack sizes in the same units. Omit unknown stock counts. A shared key is counted once for the workstation. The [PartCAD adapter](https://github.com/NextRealStudio/next-workshop/tree/main/examples/partcad-frame) handles actual PartCAD exports separately.
+
+If the result surprises you, [send a minimal example](https://github.com/NextEverything/skills/issues/new) with fictional counts, expected bags and observed bags. Leave out personal data, tokens, private project files and logs.
+
 ## Optional integrations
 
 - [Workshop](https://workshop.nexteverything.io/start) tracks stock and reservations in a seven-day online pilot.

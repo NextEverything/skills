@@ -1,0 +1,9 @@
+{
+  "copies": 1,
+  "items": [
+    {"sku": "PLATE-40", "perBuild": 4, "onHand": 4},
+    {"sku": "M3-08", "perBuild": 10, "onHand": 5, "reserved": 1, "pack": 5},
+    {"sku": "BEAM", "perBuild": 1, "onHand": 1},
+    {"sku": "HEX-2.5", "shared": 1, "onHand": 1}
+  ]
+}

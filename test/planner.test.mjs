@@ -40,3 +40,13 @@ test('revision comparison keeps the snapshot constant',()=>{
   assert.equal(after.items[0].packsNow,2)
   assert.equal(item.onHand,5)
 })
+
+test('two brackets need an extra pack if one screw is reserved',async()=>{
+  const {readFileSync}=await import('node:fs')
+  const input=JSON.parse(readFileSync(new URL('../examples/two-brackets.json',import.meta.url)))
+  const screws=plan(input).items.find(x=>x.sku==='M3-08')
+  assert.equal(screws.missingNow,6)
+  assert.equal(screws.packsNow,2)
+  input.items.find(x=>x.sku==='M3-08').reserved=0
+  assert.equal(plan(input).items.find(x=>x.sku==='M3-08').packsNow,1)
+})
