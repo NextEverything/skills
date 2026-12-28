@@ -1,12 +1,26 @@
 ---
 name: next-everything
 license: MIT
-description: Plan a physical hardware build from a BOM, workshop stock, reservations and incoming parts. Calculate shortages and supplier packs, compare design revisions, or check a sliced 3D print when Print Check is connected. Use for parts sourcing, electronics, mechanical assemblies and maker inventory.
+description: Check hardware dimensions and conflicting component specs before CAD, plan a build from a BOM, stock, reservations and incoming parts, or calculate missing supplier packs. Use for robotics, servos, microcontroller boards, workshop inventory and 3D print projects. Includes an offline parts reference and planner.
 ---
 
 # Next Everything
 
 Start with the user's decision. Can the batch be built today? What should be bought? Which revision needs fewer parts? Use the smallest relevant path below. The bundled planner works offline with Node.js 22+ and no account.
+
+## Identify a component before design or substitution
+
+For a model-specific question, run the included Node.js script relative to this SKILL.md. The dated snapshot includes ten variants. Exact SKU and manufacturer identifiers work offline. Select a field for a smaller answer.
+
+```sh
+node scripts/component.mjs --list
+node scripts/component.mjs MG90S
+node scripts/component.mjs FS90R no_load_rpm_at_6V
+```
+
+Exit 2 returns valid JSON requiring review. Read reviewFields, unknown, checkBeforeCAD and sourceLinks. Unknowns and conflicting values stay unset. Cite the source links with their conditions. A board outline does not establish a mounting pattern. Never infer a module from the chip alone. Check revisions before relying on an old snapshot. For the [online reference](https://nexteverything-components.vercel.app/), request only a public record from the [index](https://nexteverything-components.vercel.app/v1/index.json) when network use is appropriate. Never upload a BOM or private identifier.
+
+A catalog SKU is a suggestion for a new build. Match it explicitly to the user's inventory. Count individual items and verify the actual supplier pack separately.
 
 ## Plan from a list or file
 

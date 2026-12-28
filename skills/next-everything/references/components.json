@@ -1,0 +1,1001 @@
+[
+  {
+    "sku": "MG90S",
+    "maker": "TowerPro",
+    "mpn": "MG90S",
+    "aliases": [
+      "TowerPro MG90S"
+    ],
+    "use": "position-servo",
+    "facts": {
+      "catalog_dimensions_mm": {
+        "unit": "mm",
+        "status": "published",
+        "value": [
+          22.8,
+          12.2,
+          28.5
+        ],
+        "needsConfirmation": false,
+        "observations": [
+          {
+            "source": "tower",
+            "checked": "2026-12-28",
+            "value": [
+              22.8,
+              12.2,
+              28.5
+            ],
+            "unit": "mm"
+          }
+        ]
+      },
+      "weight_g": {
+        "unit": "g",
+        "status": "published",
+        "value": 13.4,
+        "needsConfirmation": false,
+        "observations": [
+          {
+            "source": "tower",
+            "checked": "2026-12-28",
+            "value": 13.4,
+            "unit": "g"
+          }
+        ]
+      },
+      "stall_torque_kgf_cm_at_4_8V": {
+        "unit": "kgf·cm",
+        "status": "published",
+        "value": 1.8,
+        "needsConfirmation": false,
+        "observations": [
+          {
+            "conditions": {
+              "voltageV": 4.8,
+              "load": "stall"
+            },
+            "source": "tower",
+            "checked": "2026-12-28",
+            "value": 1.8,
+            "unit": "kgf·cm"
+          }
+        ]
+      }
+    },
+    "checkBeforeCAD": [
+      "Measure flange hole centres, case radii and output axis on the supplied unit.",
+      "Verify included horn and fasteners. Catalog dimensions alone do not define a mount."
+    ],
+    "unknown": [
+      "flange_hole_pitch_mm",
+      "horn_hole_pitch_mm",
+      "stall_current_A"
+    ],
+    "title": "MG90S",
+    "description": "A position servo for joints. Check the mounting tabs and horn on your own unit before cutting a bracket.",
+    "stockUnit": "piece",
+    "slug": "mg90s",
+    "schema": "next-components/0.3",
+    "checked": "2026-12-28",
+    "fitVerified": false,
+    "sourceLinks": {
+      "tower": {
+        "type": "manufacturer",
+        "url": "https://towerpro.com.tw/product/mg90s-3/",
+        "label": "TowerPro · MG90S specifications"
+      }
+    },
+    "reviewFields": [],
+    "needsConfirmation": false
+  },
+  {
+    "sku": "FS90R",
+    "maker": "FEETECH",
+    "mpn": "FS90R",
+    "aliases": [
+      "FEETECH FS90R"
+    ],
+    "use": "continuous-servo",
+    "facts": {
+      "catalog_dimensions_mm": {
+        "unit": "mm",
+        "status": "published",
+        "value": [
+          22.5,
+          12.1,
+          27.7
+        ],
+        "needsConfirmation": false,
+        "observations": [
+          {
+            "source": "feetech",
+            "checked": "2026-12-28",
+            "documentVersion": "V1.0",
+            "value": [
+              22.5,
+              12.1,
+              27.7
+            ],
+            "unit": "mm"
+          }
+        ]
+      },
+      "weight_g": {
+        "unit": "g",
+        "status": "published",
+        "value": 9,
+        "needsConfirmation": false,
+        "observations": [
+          {
+            "source": "feetech",
+            "checked": "2026-12-28",
+            "documentVersion": "V1.0",
+            "value": 9,
+            "unit": "g",
+            "tolerance": 0.2
+          }
+        ]
+      },
+      "spline_teeth": {
+        "unit": "count",
+        "status": "published",
+        "value": 21,
+        "needsConfirmation": false,
+        "observations": [
+          {
+            "source": "feetech",
+            "checked": "2026-12-28",
+            "documentVersion": "V1.0",
+            "value": 21,
+            "unit": "count"
+          }
+        ]
+      },
+      "no_load_rpm_at_4_8V": {
+        "unit": "rpm",
+        "status": "published",
+        "value": 80,
+        "needsConfirmation": false,
+        "observations": [
+          {
+            "conditions": {
+              "voltageV": 4.8,
+              "load": "none"
+            },
+            "source": "pololu",
+            "checked": "2026-12-28",
+            "value": 80,
+            "unit": "rpm"
+          },
+          {
+            "conditions": {
+              "voltageV": 4.8,
+              "load": "none"
+            },
+            "source": "feetech",
+            "checked": "2026-12-28",
+            "documentVersion": "V1.0",
+            "value": 80,
+            "unit": "rpm"
+          }
+        ]
+      },
+      "no_load_rpm_at_6V": {
+        "unit": "rpm",
+        "status": "conflict",
+        "value": null,
+        "needsConfirmation": true,
+        "observations": [
+          {
+            "conditions": {
+              "voltageV": 6,
+              "load": "none"
+            },
+            "source": "feetech",
+            "checked": "2026-12-28",
+            "documentVersion": "V1.0",
+            "value": 100,
+            "unit": "rpm"
+          },
+          {
+            "conditions": {
+              "voltageV": 6,
+              "load": "none"
+            },
+            "source": "pololu",
+            "checked": "2026-12-28",
+            "value": 130,
+            "unit": "rpm"
+          }
+        ],
+        "nextAction": "verify_revision_and_measure",
+        "note": "Pololu flags the datasheet value and reports measurements. Verify the unit revision and speed under the intended load."
+      }
+    },
+    "checkBeforeCAD": [
+      "Confirm servo revision, wheel spline and shaft position.",
+      "Verify the flange hole pitch with a drawing or measurement. Dimension C is not proof of the pitch."
+    ],
+    "unknown": [
+      "flange_hole_pitch_mm",
+      "loaded_rpm_at_6V"
+    ],
+    "title": "FS90R",
+    "description": "A continuous rotation servo for wheels. Its no-load speed depends on supply voltage, and the two sources disagree at 6 V.",
+    "stockUnit": "piece",
+    "slug": "fs90r",
+    "schema": "next-components/0.3",
+    "checked": "2026-12-28",
+    "fitVerified": false,
+    "sourceLinks": {
+      "feetech": {
+        "type": "manufacturer-v1",
+        "url": "https://www.pololu.com/file/0J1867/FS90R.pdf",
+        "label": "FEETECH · FS90R V1.0, p. 1"
+      },
+      "pololu": {
+        "type": "distributor-test",
+        "url": "https://www.pololu.com/product/2820/resources",
+        "label": "Pololu · speed tests"
+      }
+    },
+    "reviewFields": [
+      "no_load_rpm_at_6V"
+    ],
+    "needsConfirmation": true
+  },
+  {
+    "sku": "XIAO-C3",
+    "maker": "Seeed Studio",
+    "mpn": "XIAO ESP32C3",
+    "aliases": [
+      "Seeed Studio XIAO ESP32C3",
+      "XIAO ESP32-C3"
+    ],
+    "use": "microcontroller-board",
+    "facts": {
+      "board_dimensions_mm": {
+        "unit": "mm",
+        "status": "published",
+        "value": [
+          21,
+          17.8
+        ],
+        "needsConfirmation": false,
+        "observations": [
+          {
+            "source": "seeed",
+            "checked": "2026-12-28",
+            "value": [
+              21,
+              17.8
+            ],
+            "unit": "mm"
+          }
+        ]
+      },
+      "flash_MB": {
+        "unit": "MB",
+        "status": "published",
+        "value": 4,
+        "needsConfirmation": false,
+        "observations": [
+          {
+            "source": "seeed",
+            "checked": "2026-12-28",
+            "value": 4,
+            "unit": "MB"
+          }
+        ]
+      }
+    },
+    "checkBeforeCAD": [
+      "Confirm USB-C overhang, soldered header height and antenna cable clearance."
+    ],
+    "unknown": [
+      "assembled_height_mm",
+      "connector_overhang_mm"
+    ],
+    "title": "XIAO ESP32C3",
+    "description": "A compact wireless controller. The PCB outline excludes the antenna cable, headers and room for the USB plug.",
+    "stockUnit": "piece",
+    "slug": "xiao-c3",
+    "schema": "next-components/0.3",
+    "checked": "2026-12-28",
+    "fitVerified": false,
+    "sourceLinks": {
+      "seeed": {
+        "type": "manufacturer",
+        "url": "https://wiki.seeedstudio.com/XIAO_ESP32C3_Getting_Started/",
+        "label": "Seeed Studio · specifications"
+      }
+    },
+    "reviewFields": [],
+    "needsConfirmation": false
+  },
+  {
+    "sku": "W5",
+    "maker": "WAGO",
+    "mpn": "221-415",
+    "title": "221-415",
+    "aliases": [
+      "WAGO 221-415"
+    ],
+    "use": "lever-connector",
+    "slug": "wago-221-415",
+    "stockUnit": "piece",
+    "description": "Five wire entries. Two dated drawings differ in width and height. Leave space for the levers to open.",
+    "facts": {
+      "entry_count": {
+        "unit": "count",
+        "status": "published",
+        "value": 5,
+        "needsConfirmation": false,
+        "observations": [
+          {
+            "source": "wago26",
+            "checked": "2026-12-28",
+            "value": 5,
+            "unit": "count"
+          }
+        ]
+      },
+      "width_mm": {
+        "unit": "mm",
+        "status": "conflict",
+        "value": null,
+        "needsConfirmation": true,
+        "observations": [
+          {
+            "source": "wago18",
+            "checked": "2026-12-28",
+            "documentVersion": "2018-07-30",
+            "value": 29.9,
+            "unit": "mm"
+          },
+          {
+            "source": "wago26",
+            "checked": "2026-12-28",
+            "documentVersion": "2026-02-17",
+            "value": 30,
+            "unit": "mm"
+          }
+        ],
+        "nextAction": "verify_revision_and_measure"
+      },
+      "height_mm": {
+        "unit": "mm",
+        "status": "conflict",
+        "value": null,
+        "needsConfirmation": true,
+        "observations": [
+          {
+            "source": "wago18",
+            "checked": "2026-12-28",
+            "documentVersion": "2018-07-30",
+            "value": 8.3,
+            "unit": "mm"
+          },
+          {
+            "source": "wago26",
+            "checked": "2026-12-28",
+            "documentVersion": "2026-02-17",
+            "value": 8.4,
+            "unit": "mm"
+          }
+        ],
+        "nextAction": "verify_revision_and_measure"
+      },
+      "depth_mm": {
+        "unit": "mm",
+        "status": "published",
+        "value": 18.6,
+        "needsConfirmation": false,
+        "observations": [
+          {
+            "source": "wago18",
+            "checked": "2026-12-28",
+            "documentVersion": "2018-07-30",
+            "value": 18.6,
+            "unit": "mm"
+          },
+          {
+            "source": "wago26",
+            "checked": "2026-12-28",
+            "documentVersion": "2026-02-17",
+            "value": 18.6,
+            "unit": "mm"
+          }
+        ]
+      }
+    },
+    "checkBeforeCAD": [
+      "Measure the closed housing before making a tight pocket.",
+      "Allow clearance for lever travel and the wire bend."
+    ],
+    "unknown": [
+      "open_lever_height_mm"
+    ],
+    "schema": "next-components/0.3",
+    "checked": "2026-12-28",
+    "fitVerified": false,
+    "sourceLinks": {
+      "wago26": {
+        "url": "https://pimassetsprdst.blob.core.windows.net/assets/apc_Original/91/94/130799194.pdf",
+        "label": "WAGO · 17 Feb 2026, p. 3",
+        "type": "manufacturer"
+      },
+      "wago18": {
+        "url": "https://www.farnell.com/datasheets/2632918.pdf",
+        "label": "WAGO · 30 Jul 2018, p. 2",
+        "type": "manufacturer"
+      }
+    },
+    "reviewFields": [
+      "width_mm",
+      "height_mm"
+    ],
+    "needsConfirmation": true
+  },
+  {
+    "sku": "POLOLU-4910",
+    "maker": "Pololu",
+    "mpn": "4910",
+    "title": "60 × 8 wheel",
+    "aliases": [
+      "Pololu 4910"
+    ],
+    "use": "servo-wheel",
+    "slug": "pololu-4910",
+    "stockUnit": "piece",
+    "description": "Black wheel for a micro servo spline. The supplier sells a pair. Count individual wheels when planning a build.",
+    "facts": {
+      "diameter_mm": {
+        "unit": "mm",
+        "status": "published",
+        "value": 60,
+        "needsConfirmation": false,
+        "observations": [
+          {
+            "source": "pololu4910",
+            "checked": "2026-12-28",
+            "value": 60,
+            "unit": "mm"
+          }
+        ]
+      },
+      "width_mm": {
+        "unit": "mm",
+        "status": "published",
+        "value": 8,
+        "needsConfirmation": false,
+        "observations": [
+          {
+            "source": "pololu4910",
+            "checked": "2026-12-28",
+            "value": 8,
+            "unit": "mm"
+          }
+        ]
+      },
+      "spline_teeth": {
+        "unit": "count",
+        "status": "published",
+        "value": 21,
+        "needsConfirmation": false,
+        "observations": [
+          {
+            "source": "pololu4910",
+            "checked": "2026-12-28",
+            "value": 21,
+            "unit": "count"
+          }
+        ]
+      },
+      "nominal_spline_diameter_mm": {
+        "unit": "mm",
+        "status": "published",
+        "value": 4.8,
+        "needsConfirmation": false,
+        "observations": [
+          {
+            "source": "pololu4910",
+            "checked": "2026-12-28",
+            "value": 4.8,
+            "unit": "mm"
+          }
+        ]
+      },
+      "wheels_per_pack": {
+        "unit": "count",
+        "status": "published",
+        "value": 2,
+        "needsConfirmation": false,
+        "observations": [
+          {
+            "source": "pololu4910",
+            "checked": "2026-12-28",
+            "value": 2,
+            "unit": "count"
+          }
+        ]
+      }
+    },
+    "checkBeforeCAD": [
+      "Check spline profile, screw and hub offset. Match the exact wheel, not just its diameter."
+    ],
+    "unknown": [
+      "hub_offset_mm",
+      "loaded_radius_mm"
+    ],
+    "stockNote": "One stock unit is one wheel. One unopened Pololu 4910 pack contains two wheels.",
+    "schema": "next-components/0.3",
+    "checked": "2026-12-28",
+    "fitVerified": false,
+    "sourceLinks": {
+      "pololu4910": {
+        "url": "https://www.pololu.com/product/4910",
+        "label": "Pololu · wheel 4910",
+        "type": "manufacturer"
+      }
+    },
+    "reviewFields": [],
+    "needsConfirmation": false
+  },
+  {
+    "sku": "ADAFRUIT-815",
+    "maker": "Adafruit",
+    "mpn": "815",
+    "title": "PCA9685 driver",
+    "aliases": [
+      "Adafruit 815",
+      "Adafruit PCA9685 815"
+    ],
+    "use": "servo-controller",
+    "slug": "adafruit-815",
+    "stockUnit": "piece",
+    "description": "A 16-channel driver. The quoted dimensions exclude the terminal block and headers. Other PCA9685 boards can have different mounting holes.",
+    "facts": {
+      "bare_dimensions_mm": {
+        "unit": "mm",
+        "status": "published",
+        "value": [
+          62.5,
+          25.4,
+          3
+        ],
+        "needsConfirmation": false,
+        "observations": [
+          {
+            "source": "ada815",
+            "checked": "2026-12-28",
+            "value": [
+              62.5,
+              25.4,
+              3
+            ],
+            "unit": "mm"
+          }
+        ],
+        "note": "Metric figures published for the board without headers or terminal block. Confirm the actual board before making a close fit."
+      },
+      "channel_count": {
+        "unit": "count",
+        "status": "published",
+        "value": 16,
+        "needsConfirmation": false,
+        "observations": [
+          {
+            "source": "ada815",
+            "checked": "2026-12-28",
+            "value": 16,
+            "unit": "count"
+          }
+        ]
+      },
+      "resolution_bits": {
+        "unit": "count",
+        "status": "published",
+        "value": 12,
+        "needsConfirmation": false,
+        "observations": [
+          {
+            "source": "ada815",
+            "checked": "2026-12-28",
+            "value": 12,
+            "unit": "count"
+          }
+        ]
+      }
+    },
+    "checkBeforeCAD": [
+      "Check soldered terminal height, cable exit and mounting centres.",
+      "Use the metric dimensions only for rough layout. The inch values are rounded."
+    ],
+    "unknown": [
+      "assembled_height_mm",
+      "hole_pitch_mm"
+    ],
+    "schema": "next-components/0.3",
+    "checked": "2026-12-28",
+    "fitVerified": false,
+    "sourceLinks": {
+      "ada815": {
+        "url": "https://www.adafruit.com/product/815",
+        "label": "Adafruit · technical details, 815",
+        "type": "manufacturer"
+      }
+    },
+    "reviewFields": [],
+    "needsConfirmation": false
+  },
+  {
+    "sku": "ADAFRUIT-326",
+    "maker": "Adafruit",
+    "mpn": "326",
+    "title": "0.96″ OLED",
+    "aliases": [
+      "Adafruit 326"
+    ],
+    "use": "oled-display",
+    "slug": "adafruit-326",
+    "stockUnit": "piece",
+    "description": "The STEMMA QT revision has a smaller PCB than its predecessor. The screen size and the active pixel area describe different things.",
+    "facts": {
+      "board_dimensions_mm": {
+        "unit": "mm",
+        "status": "published",
+        "value": [
+          29.2,
+          26.7
+        ],
+        "needsConfirmation": false,
+        "observations": [
+          {
+            "revision": "STEMMA QT",
+            "source": "ada326",
+            "checked": "2026-12-28",
+            "value": [
+              29.2,
+              26.7
+            ],
+            "unit": "mm"
+          }
+        ]
+      },
+      "screen_dimensions_mm": {
+        "unit": "mm",
+        "status": "published",
+        "value": [
+          26.6,
+          19
+        ],
+        "needsConfirmation": false,
+        "observations": [
+          {
+            "revision": "STEMMA QT",
+            "source": "ada326",
+            "checked": "2026-12-28",
+            "value": [
+              26.6,
+              19
+            ],
+            "unit": "mm"
+          }
+        ]
+      },
+      "thickness_mm": {
+        "unit": "mm",
+        "status": "published",
+        "value": 6.2,
+        "needsConfirmation": false,
+        "observations": [
+          {
+            "revision": "STEMMA QT",
+            "source": "ada326",
+            "checked": "2026-12-28",
+            "value": 6.2,
+            "unit": "mm"
+          }
+        ]
+      },
+      "horizontal_pixels": {
+        "unit": "count",
+        "status": "published",
+        "value": 128,
+        "needsConfirmation": false,
+        "observations": [
+          {
+            "revision": "STEMMA QT",
+            "source": "ada326",
+            "checked": "2026-12-28",
+            "value": 128,
+            "unit": "count"
+          }
+        ]
+      },
+      "vertical_pixels": {
+        "unit": "count",
+        "status": "published",
+        "value": 64,
+        "needsConfirmation": false,
+        "observations": [
+          {
+            "revision": "STEMMA QT",
+            "source": "ada326",
+            "checked": "2026-12-28",
+            "value": 64,
+            "unit": "count"
+          }
+        ]
+      }
+    },
+    "checkBeforeCAD": [
+      "Match the STEMMA QT revision. Measure the active window and its offset before cutting a bezel."
+    ],
+    "unknown": [
+      "active_window_mm",
+      "window_offset_mm"
+    ],
+    "schema": "next-components/0.3",
+    "checked": "2026-12-28",
+    "fitVerified": false,
+    "sourceLinks": {
+      "ada326": {
+        "url": "https://www.adafruit.com/product/326",
+        "label": "Adafruit · technical details, 326",
+        "type": "manufacturer"
+      }
+    },
+    "reviewFields": [],
+    "needsConfirmation": false
+  },
+  {
+    "sku": "NANO-A000005",
+    "maker": "Arduino",
+    "mpn": "A000005",
+    "title": "Nano Classic",
+    "aliases": [
+      "Arduino Nano Classic",
+      "Arduino A000005"
+    ],
+    "use": "microcontroller-board",
+    "slug": "nano-a000005",
+    "stockUnit": "piece",
+    "description": "The original Nano with Mini-B USB. A Nano Every or a board with a different USB socket needs its own mechanical check.",
+    "facts": {
+      "board_dimensions_mm": {
+        "unit": "mm",
+        "status": "published",
+        "value": [
+          45,
+          18
+        ],
+        "needsConfirmation": false,
+        "observations": [
+          {
+            "source": "nano",
+            "checked": "2026-12-28",
+            "value": [
+              45,
+              18
+            ],
+            "unit": "mm"
+          }
+        ]
+      },
+      "weight_g": {
+        "unit": "g",
+        "status": "published",
+        "value": 7,
+        "needsConfirmation": false,
+        "observations": [
+          {
+            "source": "nano",
+            "checked": "2026-12-28",
+            "value": 7,
+            "unit": "g"
+          }
+        ]
+      }
+    },
+    "checkBeforeCAD": [
+      "Check the Mini-B plug envelope and header stack on both sides."
+    ],
+    "unknown": [
+      "usb_overhang_mm",
+      "assembled_height_mm"
+    ],
+    "schema": "next-components/0.3",
+    "checked": "2026-12-28",
+    "fitVerified": false,
+    "sourceLinks": {
+      "nano": {
+        "url": "https://docs.arduino.cc/hardware/nano",
+        "label": "Arduino · classic Nano",
+        "type": "manufacturer"
+      }
+    },
+    "reviewFields": [],
+    "needsConfirmation": false
+  },
+  {
+    "sku": "RPI-ZERO-2-W",
+    "maker": "Raspberry Pi",
+    "mpn": "Zero 2 W",
+    "title": "Zero 2 W",
+    "aliases": [
+      "Raspberry Pi Zero 2 W"
+    ],
+    "use": "single-board-computer",
+    "slug": "rpi-zero-2-w",
+    "stockUnit": "piece",
+    "description": "A small Linux computer with an unpopulated GPIO header footprint. Plan access for the microSD card and the connectors along the edge.",
+    "facts": {
+      "board_dimensions_mm": {
+        "unit": "mm",
+        "status": "published",
+        "value": [
+          65,
+          30
+        ],
+        "needsConfirmation": false,
+        "observations": [
+          {
+            "source": "zero",
+            "checked": "2026-12-28",
+            "value": [
+              65,
+              30
+            ],
+            "unit": "mm"
+          }
+        ]
+      },
+      "ram_MB": {
+        "unit": "MB",
+        "status": "published",
+        "value": 512,
+        "needsConfirmation": false,
+        "observations": [
+          {
+            "source": "zero",
+            "checked": "2026-12-28",
+            "value": 512,
+            "unit": "MB"
+          }
+        ]
+      },
+      "header_positions": {
+        "unit": "count",
+        "status": "published",
+        "value": 40,
+        "needsConfirmation": false,
+        "observations": [
+          {
+            "source": "zero",
+            "checked": "2026-12-28",
+            "value": 40,
+            "unit": "count"
+          }
+        ]
+      }
+    },
+    "checkBeforeCAD": [
+      "Verify the port cutouts and space to remove the card. Do not infer the mounted height from the PCB."
+    ],
+    "unknown": [
+      "port_offsets_mm",
+      "assembled_height_mm"
+    ],
+    "schema": "next-components/0.3",
+    "checked": "2026-12-28",
+    "fitVerified": false,
+    "sourceLinks": {
+      "zero": {
+        "url": "https://www.raspberrypi.com/products/raspberry-pi-zero-2-w/",
+        "label": "Raspberry Pi · Zero 2 W",
+        "type": "manufacturer"
+      }
+    },
+    "reviewFields": [],
+    "needsConfirmation": false
+  },
+  {
+    "sku": "RPI-PICO-W",
+    "maker": "Raspberry Pi",
+    "mpn": "Pico W",
+    "title": "Pico W",
+    "aliases": [
+      "Raspberry Pi Pico W"
+    ],
+    "use": "microcontroller-board",
+    "slug": "rpi-pico-w",
+    "stockUnit": "piece",
+    "description": "The first-generation wireless Pico. The micro-USB port projects beyond the board outline.",
+    "facts": {
+      "board_dimensions_mm": {
+        "unit": "mm",
+        "status": "published",
+        "value": [
+          51,
+          21
+        ],
+        "needsConfirmation": false,
+        "observations": [
+          {
+            "source": "picow",
+            "checked": "2026-12-28",
+            "value": [
+              51,
+              21
+            ],
+            "unit": "mm"
+          }
+        ]
+      },
+      "pcb_thickness_mm": {
+        "unit": "mm",
+        "status": "published",
+        "value": 1,
+        "needsConfirmation": false,
+        "observations": [
+          {
+            "source": "picow",
+            "checked": "2026-12-28",
+            "value": 1,
+            "unit": "mm"
+          }
+        ]
+      },
+      "flash_MB": {
+        "unit": "MB",
+        "status": "published",
+        "value": 2,
+        "needsConfirmation": false,
+        "observations": [
+          {
+            "source": "picow",
+            "checked": "2026-12-28",
+            "value": 2,
+            "unit": "MB"
+          }
+        ]
+      },
+      "header_positions": {
+        "unit": "count",
+        "status": "published",
+        "value": 40,
+        "needsConfirmation": false,
+        "observations": [
+          {
+            "source": "picow",
+            "checked": "2026-12-28",
+            "value": 40,
+            "unit": "count"
+          }
+        ]
+      }
+    },
+    "checkBeforeCAD": [
+      "Allow room for the micro-USB plug and verify the antenna keep-out in the board drawing."
+    ],
+    "unknown": [
+      "assembled_height_mm",
+      "usb_overhang_mm"
+    ],
+    "schema": "next-components/0.3",
+    "checked": "2026-12-28",
+    "fitVerified": false,
+    "sourceLinks": {
+      "picow": {
+        "url": "https://datasheets.raspberrypi.com/picow/pico-w-datasheet.pdf",
+        "label": "Raspberry Pi · Pico W, pp. 4, 8",
+        "type": "manufacturer"
+      }
+    },
+    "reviewFields": [],
+    "needsConfirmation": false
+  }
+]

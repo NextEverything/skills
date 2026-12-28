@@ -7,10 +7,22 @@ Find out what you can build today, what is already on the way and how many packs
 Run this from a project directory.
 
 ```sh
-npx skills add NextEverything/skills
+npx skills add nexteverything.io
 ```
 
-Add `--list` to preview. Review the [skill](skills/next-everything/SKILL.md) and [planner](skills/next-everything/scripts/plan.mjs) before installing. Choose the agent and scope in the installer. If you already have a custom skill named next-everything, check for conflicts before replacing it.
+Alternatively install from GitHub with `npx skills add NextEverything/skills`. Choose one source. Add `--list` to preview. Review the [skill](skills/next-everything/SKILL.md) and [planner](skills/next-everything/scripts/plan.mjs) before installing. Choose the agent and scope in the installer. If you already have a custom skill named next-everything, check for conflicts before replacing it.
+
+## Check a part offline
+
+The [component catalog](https://nexteverything-components.vercel.app/) also ships as a dated snapshot of ten variants. In a checkout, run
+
+```sh
+node skills/next-everything/scripts/component.mjs --list
+node skills/next-everything/scripts/component.mjs MG90S
+node skills/next-everything/scripts/component.mjs FS90R no_load_rpm_at_6V
+```
+
+The last example returns JSON and exits with code 2 because the published speeds disagree. Check the cited sources and measure your hardware before relying on a fit. The script runs entirely offline. [Machine-readable index](https://nexteverything-components.vercel.app/v1/index.json).
 
 ## Try it
 
