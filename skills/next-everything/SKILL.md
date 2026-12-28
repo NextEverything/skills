@@ -1,5 +1,6 @@
 ---
 name: next-everything
+license: MIT
 description: Plan a physical hardware build from a BOM, workshop stock, reservations and incoming parts. Calculate shortages and supplier packs, compare design revisions, or check a sliced 3D print when Print Check is connected. Use for parts sourcing, electronics, mechanical assemblies and maker inventory.
 ---
 
@@ -32,6 +33,10 @@ node scripts/plan.mjs /path/to/plan.json
 - onHand includes reserved stock. reserved means unavailable to this job. incomingFree is confirmed, usable inbound stock for this job only. Both default to zero when absent. Check these assumptions. Do not mix in possible recoveries from older projects.
 - Supply pack only when the supplier quantity is known. Omit onHand to flag an unknown count. Report today's deficit separately from the shortage remaining after delivery. Use packsAfterDelivery only when waiting is acceptable. The example needs six more screws today, four after delivery, or one bag of five after delivery.
 - To compare revisions, run both against the same snapshot with confirmed purchases counted once. Report added and removed needs and any changes in whole packs. Check actual fit before substituting a similar item.
+
+## Resolve conflicting specifications
+
+Before changing CAD or estimating performance, match the exact model and revision, units, voltage and load. Keep observations and sources separate. For incompatible values under comparable conditions, report the discrepancy, withhold a single design value and ask for the relevant measurement or revision. Never average conflicting specifications or silently choose the most convenient one. Continue independent stock calculations.
 
 ## Use connected services when relevant
 

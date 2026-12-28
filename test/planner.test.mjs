@@ -50,3 +50,11 @@ test('two brackets need an extra pack if one screw is reserved',async()=>{
   input.items.find(x=>x.sku==='M3-08').reserved=0
   assert.equal(plan(input).items.find(x=>x.sku==='M3-08').packsNow,1)
 })
+
+test('the standalone skill carries the full repository license',async()=>{
+  const {readFileSync}=await import('node:fs')
+  const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8')
+  assert.match(read('LICENSE'),/^MIT License\n\nCopyright \(c\) 2026 Next Everything Inc\./)
+  assert.equal(read('skills/next-everything/LICENSE'),read('LICENSE'))
+  assert.match(read('skills/next-everything/SKILL.md'),/^license: MIT$/m)
+})

@@ -53,3 +53,7 @@ Install or authorize these services separately. This skill does not register acc
 node --test test/planner.test.mjs
 node skills/next-everything/scripts/plan.mjs --demo
 ```
+
+## License
+
+[MIT](LICENSE) © 2026 Next Everything Inc. The license covers this repository. Connected services and their data are separate.
