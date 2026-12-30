@@ -63,6 +63,24 @@ test('unknown days cannot meet a deadline. Waiting consumes the same deadline',(
  assert.equal(run({...p,maxDeliveryDays:3}).afterDelivery.cheapest.total,26)
  assert.equal(run({...p,maxDeliveryDays:0}).today.cheapest,null)
 })
+test('shopping commands work through an installed skill directory symlink',t=>{
+ const home=mkdtempSync(join(tmpdir(),'next-linked-'))
+ t.after(()=>rmSync(home,{force:true,recursive:true}))
+ const link=join(home,'next-everything')
+ symlinkSync(fileURLToPath(new URL('../skills/next-everything/',import.meta.url)),link,'dir')
+ function linked(args,input){
+  const res=spawnSync(process.execPath,[join(link,'scripts','shopping.mjs'),...args],{
+   env:{HOME:home,PATH:process.env.PATH},cwd:home,input,encoding:'utf8'
+  })
+  assert.equal(res.status,0,res.stderr)
+  assert.ok(res.stdout.trim(),'expected a JSON response')
+  return JSON.parse(res.stdout)
+ }
+ assert.equal(linked(['show']).configured,false)
+ const saved=linked(['save','-'],JSON.stringify(profile))
+ assert.deepEqual(linked(['show']).profile,profile)
+ assert.equal(linked(['clear',saved.revision]).configured,false)
+})
 test('CLI persists only to a private per-user file across projects. Stale edits fail. Clearing removes it',t=>{
  const home=mkdtempSync(join(tmpdir(),'next-shopping-'))
  t.after(()=>rmSync(home,{force:true,recursive:true}))

@@ -1,7 +1,7 @@
 import {homedir} from 'node:os'
 import {join,isAbsolute} from 'node:path'
 import {randomUUID} from 'node:crypto'
-import {lstatSync,openSync,closeSync,constants,readFileSync,writeFileSync,fstatSync,mkdirSync,renameSync,unlinkSync,rmdirSync} from 'node:fs'
+import {lstatSync,openSync,closeSync,constants,readFileSync,writeFileSync,fstatSync,mkdirSync,renameSync,unlinkSync,rmdirSync,realpathSync} from 'node:fs'
 import {pathToFileURL} from 'node:url'
 import {preferences} from './preferences.mjs'
 const check=(ok,message='INVALID_PROFILE')=>{if(!ok)throw Error(message)}
@@ -73,6 +73,6 @@ export function shoppingError(e){
   console.error(JSON.stringify({code,localOnly:true,guidance:'Check shopping show and the profile format. Do not retry stale updates automatically.'}))
   process.exitCode=2
 }
-if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
+if(process.argv[1]&&pathToFileURL(realpathSync(process.argv[1])).href===import.meta.url){
   try{shoppingCLI(process.argv.slice(2))}catch(e){shoppingError(e)}
 }
