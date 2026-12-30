@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "destination": "PL",
+  "currency": "PLN",
+  "checked": "2026-12-30",
+  "maxAgeDays": 30,
+  "profiles": [
+    {
+      "id": "kamami",
+      "name": "Kamami",
+      "auto": true,
+      "methods": {"gls-locker":8.90,"inpost-locker":13.90,"inpost-courier":14.90,"gls-courier":14.90},
+      "freeAbove": 500,
+      "scope": "Polish domestic standard prepaid parcel. Gross merchandise value strictly above 500 PLN. Default method GLS locker. Check parcel compatibility.",
+      "source": "https://kamami.pl/content/6-dostawa-i-platnosc"
+    },
+    {
+      "id": "digikey-direct",
+      "name": "DigiKey",
+      "auto": true,
+      "methods": {"standard":80},
+      "freeFrom": 300,
+      "scope": "Direct DigiKey stock in PLN only. Excludes marketplace shipments, handling surcharges and import costs.",
+      "source": "https://www.digikey.pl/pl/help-support/delivery-information/delivery-time-and-cost"
+    },
+    {
+      "id": "botland",
+      "name": "Botland",
+      "auto": true,
+      "methods": {"standard":null},
+      "freeFrom": 500,
+      "scope": "Standard domestic shipment only. Below the threshold provide a checkout fee. Advertised starting prices vary by carrier, item and size.",
+      "source": "https://botland.com.pl/content/1-dostawa"
+    },
+    {
+      "id": "mouser",
+      "name": "Mouser",
+      "methods": {"standard":null},
+      "freeAbove": 300,
+      "requiresConfirmation": true,
+      "scope": "Most orders only. Confirm the shipment qualifies before opting in. Supply a checkout fee for orders below the threshold.",
+      "source": "https://www.mouser.pl/pl/help/orders-shipping/shipping-options-explained"
+    },
+    {
+      "id": "allegro",
+      "name": "Allegro Smart!",
+      "program": "allegroSmart",
+      "methods": {"pickup":null,"courier":null},
+      "thresholds": {"current":{"pickup":49.90,"courier":49.90},"legacy":{"pickup":45,"courier":65}},
+      "maxFee": 100,
+      "scope": "One Polish seller and a common prepaid Smart method. Verify every listing, membership and gross delivery charge before discount. Current terms for activation or renewal from 2026-03-02. Check older billing periods separately.",
+      "source": "https://help.allegro.com/pl/sell/c/allegro-smart?marketplaceId=allegro-pl",
+      "transition": "https://help.allegro.com/pl/sell/a/zmiany-w-allegro-smart-od-2-marca-kupujacy-skorzystaja-z-darmowej-dostawy-przy-zakupach-od-49-90-zl-wwk2DR9w4Tb"
+    },
+    {
+      "id": "amazon",
+      "name": "Amazon Prime",
+      "program": "amazonPrime",
+      "methods": {"standard":null},
+      "thresholds": {"active":{"standard":0}},
+      "scope": "Amazon.pl domestic eligible Prime delivery to the selected destination. Confirm the badge and method on every item. Separate fulfillment groups and exclude paid upgrades.",
+      "source": "https://www.aboutamazon.pl/wiadomosci/jak-dziala-amazon/jak-amazon-sprawia-ze-zakupy-w-polsce-sa-latwiejsze-i-bardziej-przystepne-cenowo"
+    }
+  ]
+}

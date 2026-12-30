@@ -5,6 +5,7 @@ import { pathToFileURL } from 'node:url'
 import { plan } from './plan.mjs'
 import { lookup } from './component.mjs'
 import { sourceLines } from './source.mjs'
+import { shippingRules } from './shipping.mjs'
 
 const scale=1_000_000
 const flags={networkUsed:false,orderAuthorized:false,inventoryChanged:false}
@@ -33,11 +34,21 @@ function normalize(lines,input,now){
   const shops=new Map(),seen=new Set(),available=new Map(),excluded=[],warnings=[],extras=new Map()
   const bySku=new Map(lines.map(l=>[l.sku,l]))
   check(lines.length>0&&lines.length<=100&&bySku.size===lines.length)
+  const vendors=new Set()
   for(const s of shipping){
-    check(fields(s,['distributor','fee','freeFrom','minimum'])&&label(s.distributor)&&!shops.has(s.distributor))
-    const fee=money(s.fee,true), minimum=money(s.minimum??0,true)
+    check(fields(s,['distributor','fee','freeFrom','minimum','profile','method','confirmed'])&&
+      label(s.distributor)&&!vendors.has(s.distributor))
+    vendors.add(s.distributor)
+    for(const k of ['fee','freeFrom','minimum'])if(s[k]!==undefined)money(s[k],true)
+  }
+  const {rows,issues}=shippingRules(input,now)
+  warnings.push(...issues)
+  for(const s of rows){
+    const fee=s.fee===null?null:money(s.fee,true),minimum=money(s.minimum??0,true)
     const freeFrom=s.freeFrom===undefined?null:money(s.freeFrom,true)
-    shops.set(s.distributor,{fee,minimum,freeFrom,cap:Math.max(minimum,freeFrom??0)})
+    const memberFrom=s.memberFrom===undefined?null:money(s.memberFrom,true)
+    shops.set(s.distributor,{fee,minimum,freeFrom,memberFrom,rule:s.rule,
+      cap:Math.max(minimum,freeFrom??0,memberFrom??0)})
   }
   check(Array.isArray(extraPieces)&&extraPieces.length<=100)
   for(const row of extraPieces){
@@ -53,7 +64,10 @@ function normalize(lines,input,now){
     const reject=reason=>excluded.push({sku,distributor,offerSku,reason})
     if(row.issue)return reject(row.issue)
     if(row.currency!==currency)return reject('different_currency')
-    if(!shops.has(distributor))return reject('unknown_shipping')
+    const shop=shops.get(distributor)
+    if(!shop)return reject(issues.find(r=>r.distributor===distributor)?.reason??'unknown_shipping')
+    const eligible=shop.memberFrom!==null&&row.benefit===shop.rule.program
+    if(shop.fee===null&&shop.freeFrom===null&&!eligible)return reject('unknown_shipping')
     if(![piecesPerUnit,orderMultiple].every(v=>count(v)))return reject('confirm_sale_unit')
     if(!count(moq)||!count(stock,0))return reject('check_stock_or_minimum')
     if(stock<roundUp(moq,orderMultiple))return reject('insufficient_stock')
@@ -70,11 +84,12 @@ function normalize(lines,input,now){
     tiers.sort((a,b)=>a.qty-b.qty)
     const group=available.get(sku)??[]
     check(group.length<32,'At most 32 offers per item')
-    group.push({sku,distributor,offerSku,stock,piecesPerUnit,orderMultiple,moq,tiers,updated,origin,only:row.only})
+    group.push({sku,distributor,offerSku,stock,piecesPerUnit,orderMultiple,moq,tiers,updated,origin,eligible,only:row.only})
     available.set(sku,group)
   }
   for(const row of listings){
-    check(fields(row,['sku','distributor','offerSku','currency','stock','moq','piecesPerUnit','orderMultiple','unitPrice','priceBreaks','updated'])&&
+    check(fields(row,['sku','distributor','offerSku','currency','stock','moq','piecesPerUnit','orderMultiple','unitPrice','priceBreaks','updated','benefit'])&&
+      [undefined,'allegroSmart','amazonPrime'].includes(row.benefit)&&
       (row.priceBreaks===undefined||row.unitPrice===undefined))
     add(row,'supplied')
   }
@@ -189,30 +204,47 @@ function choices(offers,need,extra,split,budget){
 }
 
 function extend(state,option){
-  const totals=new Map(state.totals)
+  const totals=new Map(state.totals),ineligible=new Set(state.ineligible)
   for(const b of option.buys){
     const id=b.offer.distributor
+    if(!b.offer.eligible)ineligible.add(id)
     totals.set(id,checked((totals.get(id)??0)+b.cost))
   }
-  return {totals,parts:checked(state.parts+option.parts),extra:checked(state.extra+option.extra),prev:state,option}
+  return {totals,ineligible,parts:checked(state.parts+option.parts),extra:checked(state.extra+option.extra),prev:state,option}
 }
-function charge(state,shops){
+function tariff(s,value,ineligible){
+  const member=ineligible?null:s.memberFrom
+  const limit=member===null?s.freeFrom:s.freeFrom===null?member:Math.min(member,s.freeFrom)
+  const threshold=s.freeFrom!==null&&value>=s.freeFrom
+  const benefit=member!==null&&value>=member
+  const postage=threshold||benefit?0:s.fee
+  const reason=s.fee===0?'free_rate':threshold?'threshold':benefit?s.rule.program:'standard'
+  const remaining=limit===null||postage===0?null:Math.max(0,limit-value)
+  return {postage,limit,remaining,reason}
+}
+function charge(state,shops,unknown){
   let shipping=0
+  for(const [id,value] of state.totals)if(value<shops.get(id).minimum)return null
+  let incomplete=false
   for(const [id,value] of state.totals){
-    const s=shops.get(id)
-    if(value<s.minimum)return null
-    if(s.freeFrom===null||value<s.freeFrom)shipping=checked(shipping+s.fee)
+    const {postage}=tariff(shops.get(id),value,state.ineligible.has(id))
+    if(postage===null){unknown?.add(id);incomplete=true;continue}
+    shipping=checked(shipping+postage)
   }
-  return {...state,shipping,total:checked(state.parts+shipping)}
+  return incomplete?null:{...state,shipping,total:checked(state.parts+shipping)}
 }
 function describe(state,shops){
   if(!state)return null
   const packages=new Map()
   for(const [distributor,value] of state.totals){
-    const {freeFrom,fee,minimum}=shops.get(distributor)
-    const postage=freeFrom!==null&&value>=freeFrom?0:fee
+    const s=shops.get(distributor)
+    const blocked=state.ineligible.has(distributor)
+    const {postage,limit,remaining,reason}=tariff(s,value,blocked)
+    const delivery={...s.rule,reason,baseFee:s.fee===null?null:amount(s.fee),
+      gapToFree:remaining===null?null:amount(remaining),
+      ...(s.memberFrom!==null&&blocked?{inactiveReason:'offer_not_confirmed'}:{})}
     packages.set(distributor,{distributor,parts:amount(value),shipping:amount(postage),total:amount(value+postage),
-      minimum:amount(minimum),freeFrom:freeFrom===null?null:amount(freeFrom),items:[]})
+      minimum:amount(s.minimum),freeFrom:limit===null?null:amount(limit),delivery,items:[]})
   }
   for(let s=state;s.option;s=s.prev){
     for(const b of s.option.buys){
@@ -228,13 +260,14 @@ const byPrice=(a,b)=>a.total-b.total||a.totals.size-b.totals.size||a.extra-b.ext
 const byCount=(a,b)=>a.totals.size-b.totals.size||byPrice(a,b)
 const byParts=(a,b)=>a.parts-b.parts||a.extra-b.extra
 function solve(rows,shops,maxSuppliers,budget){
-  const empty={totals:new Map(),parts:0,extra:0}
+  const empty={totals:new Map(),ineligible:new Set(),parts:0,extra:0}
   let states=[empty],baseline=empty
   const order=[...shops.keys()].sort()
-  // For every vendor only its presence and progress towards the last threshold
-  // can affect future charges. Keep the cheapest path to each equivalent state.
+  // Keep the cheapest path per vendor set, threshold progress and eligibility.
   function signature(s){
-    return order.map(id=>s.totals.has(id)?Math.min(s.totals.get(id),shops.get(id).cap):-1).join(',')
+    // An ineligible line can disable a membership for a whole shipment.
+    return order.map(id=>s.totals.has(id)?String(Math.min(s.totals.get(id),shops.get(id).cap))+
+      (shops.get(id).memberFrom!==null&&s.ineligible.has(id)?'!':''):'-').join(',')
   }
   let steps=0
   for(const options of rows){
@@ -253,18 +286,22 @@ function solve(rows,shops,maxSuppliers,budget){
     states=[...next.values()]
     if(!states.length)break
   }
-  const finals=states.map(s=>charge(s,shops)).filter(Boolean)
+  const unknown=new Set()
+  const finals=states.map(s=>charge(s,shops,unknown)).filter(Boolean)
   const best=finals.sort(byPrice)[0],fewest=finals.sort(byCount)[0]
   // Show the cheapest single-shop receipts to make a close call auditable.
   const singles=new Map()
   for(const candidate of finals){
     if(candidate.totals.size!==1)continue
     const distributor=candidate.totals.keys().next().value
-    if(!singles.has(distributor))singles.set(distributor,{distributor,parts:amount(candidate.parts),
-      shipping:amount(candidate.shipping),total:amount(candidate.total)})
+    if(!singles.has(distributor)){
+      const quote=tariff(shops.get(distributor),candidate.parts,candidate.ineligible.has(distributor))
+      singles.set(distributor,{distributor,parts:amount(candidate.parts),shipping:amount(candidate.shipping),
+        total:amount(candidate.total),deliveryReason:quote.reason,gapToFree:quote.remaining===null?null:amount(quote.remaining)})
+    }
   }
   const naive=best&&baseline.totals.size<=maxSuppliers?charge(baseline,shops):null
-  return {cheapest:describe(best,shops),singleSupplierTotals:[...singles.values()],fewestSuppliers:describe(fewest,shops),
+  return {shippingToConfirm:[...unknown],cheapest:describe(best,shops),singleSupplierTotals:[...singles.values()],fewestSuppliers:describe(fewest,shops),
     cheapestLines:naive?{parts:amount(naive.parts),shipping:amount(naive.shipping),total:amount(naive.total),supplierCount:naive.totals.size}:null,
     savingsVsCheapestLines:naive&&best&&!budget.limited?amount(naive.total-best.total):null,
     premiumForFewest:best&&!budget.limited?amount(fewest.total-best.total):null}
@@ -290,23 +327,45 @@ function scenario(lines,data,input,when,now){
   }
   const result=solve(rows,shops,input.maxSuppliers??50,budget)
   const complete=!unresolved.length&&Boolean(result.cheapest)
+  const pending=new Set(needs.map(n=>n.sku))
+  for(const x of data.excluded){
+    if(pending.has(x.sku)&&['unknown_shipping','refresh_shipping_rules','check_destination','confirm_shipping_eligibility'].includes(x.reason)
+      &&!result.shippingToConfirm.includes(x.distributor))result.shippingToConfirm.push(x.distributor)
+  }
+  const uncertain=Boolean(result.shippingToConfirm.length)
+  if(uncertain){
+    result.savingsVsCheapestLines=null
+    result.premiumForFewest=null
+  }
   const status=budget.limited?'search_limit':!needs.length?'covered':unresolved.length?'incomplete':
+    uncertain?'confirm_shipping':
     !complete?'constraints_infeasible':'compared'
+  if(complete&&!budget.limited&&!uncertain&&[...shops.values()].some(s=>s.memberFrom!==null)){
+    // Re-optimize instead of subtracting postage from a potentially different winning store.
+    const ordinary=new Map([...shops].map(([id,s])=>[id,{...s,memberFrom:null}]))
+    const comparisonBudget={limited:false}
+    const other=solve(rows,ordinary,input.maxSuppliers??50,comparisonBudget)
+    const known=other.cheapest&&!comparisonBudget.limited&&!other.shippingToConfirm.length
+    const compare=(label)=>known?{without:other[label].total,
+      savings:amount(money(other[label].total,true)-money(result[label].total,true))}:null
+    result.membershipComparison={cheapest:compare('cheapest'),fewestSuppliers:compare('fewestSuppliers'),
+      shippingToConfirm:other.shippingToConfirm,subscriptionCostsIncluded:false}
+  }
   const {requests}=sourceLines(lines,input.mapping??[],input.results,input.terms,when,now)
-  return {status,complete,optimal:complete&&!budget.limited,needs,unresolved,requests,
+  return {status,complete,optimal:complete&&!budget.limited&&!uncertain,needs,unresolved,requests,shippingToConfirm:result.shippingToConfirm,
     ...(complete?result:{cheapest:null,fewestSuppliers:null,savingsVsCheapestLines:null,
       partial:rows.length&&result.cheapest?result.cheapest:null,partialSingleSupplierTotals:rows.length?result.singleSupplierTotals:[]})}
 }
 
 export function cartLines(lines,input,now=Date.now()){
-  check(fields(input,['shipping','listings','currency','maxSuppliers','allowSplit','extraPieces','when','results','mapping','terms']))
+  check(fields(input,['destination','memberships','shipping','listings','currency','maxSuppliers','allowSplit','extraPieces','when','results','mapping','terms']))
   check(input.maxSuppliers===undefined||count(input.maxSuppliers))
   check(input.allowSplit===undefined||typeof input.allowSplit==='boolean')
   const when=input.when===undefined?'both':input.when
   check(['both','today','afterDelivery'].includes(when))
   const data=normalize(lines,input,now)
-  const report={...flags,currency:input.currency,excluded:data.excluded,warnings:data.warnings,
-    note:'Alternatives, never additive. Only supplied eligible offers and shipping rules. Taxes, assembly and import costs excluded unless already included. Verify before purchase.'}
+  const report={...flags,currency:input.currency,...(input.destination?{destination:input.destination}:{}),excluded:data.excluded,warnings:data.warnings,
+    note:'Alternatives, never additive. Only eligible offers and selected shipping rules. Existing memberships only, no subscription fees. Taxes, assembly and import costs excluded unless already included. Verify before purchase.'}
   for(const timing of ['today','afterDelivery']){
     if(when==='both'||when===timing)report[timing]=scenario(lines,data,input,timing,now)
   }

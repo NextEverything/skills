@@ -12,6 +12,20 @@ npx skills add NextEverything/skills
 
 The domain installer `npx skills add nexteverything.io` also provides the component catalog and stock planner. Check for `scripts/cart.mjs` before comparing whole carts. Install from one source. Add `--list` to preview. Review the [skill](skills/next-everything/SKILL.md) and [planner](skills/next-everything/scripts/plan.mjs) before installing. Choose the agent and scope in the installer. If you already have a custom skill named next-everything, check for conflicts before replacing it.
 
+## Delivery thresholds, Smart! and Prime
+
+Use [the Polish shipping catalog](skills/next-everything/references/shipping.json) to compare Kamami, Botland, direct DigiKey, eligible Mouser orders, Allegro Smart! and Amazon Prime. Programs are off by default. A qualifying seller, method, active plan and item eligibility matter. [Agent instructions](skills/next-everything/SKILL.md#apply-shipping-rules-and-memberships).
+
+```sh
+cd skills/next-everything
+node scripts/shipping.mjs
+node scripts/shipping.mjs --example | node scripts/cart.mjs -
+```
+
+With the fictional two-servo example, delivery included, the best order costs 56.90 PLN without memberships, 52 PLN with Prime and 49.90 PLN with both plans. Once a pending servo arrives, Prime wins at 26 PLN. These figures assume existing subscriptions.
+
+For maintenance, run `python3 tools/check-delivery.py --online` from the repository root. This separate tool queries only public policy pages and returns exit code 2 if review is needed. It never refreshes the 30-day validity period. Check all source pages and update the catalog, date and boundary tests together before release. The offline optimizer rejects expired profiles. Exact manual quotes remain usable.
+
 ## Compare whole carts
 
 A shop sells four plates for 12 PLN. Another sells two bags of screws for 8 PLN. Buying the cheapest lines separately adds 15 PLN in shipping. Buying everything from the first shop qualifies for free shipping and saves 9 PLN.
