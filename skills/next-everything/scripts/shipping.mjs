@@ -30,7 +30,9 @@ export function shippingRules(input,now=Date.now()){
   }
   verify(requested.length<=50)
   for(const s of requested){
-    const {profile,method,distributor,confirmed}=s
+    const {profile,method,distributor,confirmed,deliveryMethod,deliveryDays}=s
+    verify(deliveryMethod===undefined||['courier','locker','point'].includes(deliveryMethod))
+    verify(deliveryDays===undefined||Number.isSafeInteger(deliveryDays)&&deliveryDays>=0&&deliveryDays<=730)
     if(profile===undefined){
       verify(method===undefined&&confirmed===undefined&&s.fee!==undefined)
       rows.push({...s})
@@ -39,7 +41,9 @@ export function shippingRules(input,now=Date.now()){
     const p=db.profiles.find(r=>r.id===profile)
     verify(p&&(confirmed===undefined||typeof confirmed==='boolean'))
     verify(s.freeFrom===undefined||p.program!==undefined)
-    const channel=method??(p.id==='allegro'?undefined:Object.keys(p.methods)[0])
+    const allowed=input.shopping?.deliveryMethods
+    const preferCourier=deliveryMethod==='courier'||(!deliveryMethod&&allowed&&!allowed.includes('locker')&&allowed.includes('courier'))
+    const channel=method??(p.id==='allegro'?undefined:p.id==='kamami'&&preferCourier?'gls-courier':Object.keys(p.methods)[0])
     verify(typeof channel==='string'&&Object.hasOwn(p.methods,channel))
     if(p.program)verify(typeof distributor==='string'&&distributor.startsWith(p.id+':')&&distributor.slice(p.id.length+1).trim().length>0)
     const reason=destination!==db.destination?'check_destination':currency!==db.currency?'different_currency':
@@ -51,7 +55,9 @@ export function shippingRules(input,now=Date.now()){
     const fee=s.fee??p.methods[channel]
     const rule={profile,method:channel,checked:db.checked,source:p.source,
       feeSource:s.fee!==undefined?'supplied':fee===null?'unknown':'catalog'}
-    const row={distributor,fee,minimum:s.minimum,rule}
+    const detected=channel.endsWith('locker')?'locker':channel.endsWith('courier')?'courier':undefined
+    verify(!deliveryMethod||(!detected||deliveryMethod===detected)&&(channel!=='pickup'||deliveryMethod!=='courier'))
+    const row={distributor,fee,minimum:s.minimum,rule,deliveryMethod:deliveryMethod??detected,deliveryDays}
     if(p.program){
       const tier=memberships[p.program]===true?'active':memberships[p.program]
       const limit=p.thresholds[tier]?.[channel]
@@ -77,10 +83,11 @@ export function deliveryExample(now=Date.now()){
   const listing=(distributor,unitPrice,benefit)=>({sku:'SERVO',distributor,offerSku:distributor+'-1',
     currency:'PLN',stock:10,moq:1,piecesPerUnit:1,orderMultiple:1,unitPrice,updated:new Date(now).toISOString(),
     ...(benefit?{benefit}:{})})
-  return {destination:'PL',currency:'PLN',memberships:{allegroSmart:false,amazonPrime:false},
+  return {destination:'PL',currency:'PLN',waitDays:2,memberships:{allegroSmart:false,amazonPrime:false},
     plan:{copies:1,items:[{sku:'SERVO',perBuild:2,onHand:0,incomingFree:1}]},
-    shipping:[{distributor:'allegro:A',profile:'allegro',method:'pickup',fee:10.95},
-      {distributor:'amazon:B',profile:'amazon',method:'standard',fee:12.99}],
+    shipping:[{distributor:'allegro:A',profile:'allegro',method:'pickup',fee:10.95,deliveryMethod:'locker',deliveryDays:3},
+      {distributor:'amazon:B',profile:'amazon',method:'standard',fee:12.99,deliveryMethod:'courier',deliveryDays:1},
+      {distributor:'kamami',profile:'kamami',deliveryDays:2}],
     listings:[listing('allegro:A',24.95,'allegroSmart'),listing('amazon:B',26,'amazonPrime'),listing('kamami',24)]}
 }
 

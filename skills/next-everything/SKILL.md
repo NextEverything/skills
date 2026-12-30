@@ -48,6 +48,13 @@ node scripts/plan.mjs /path/to/plan.json
 - Supply pack only when the supplier quantity is known. Omit onHand to flag an unknown count. Report today's deficit separately from the shortage remaining after delivery. Use packsAfterDelivery only when waiting is acceptable. The example needs six more screws today, four after delivery, or one bag of five after delivery.
 - To compare revisions, run both against the same snapshot with confirmed purchases counted once. Report added and removed needs and any changes in whole packs. Check actual fit before substituting a similar item.
 
+## Reuse a Workshop shopping profile
+
+Only for authorized shopping work, read the local settings with `node scripts/shopping.mjs show`. Saving requires user authorization. Import an approved profile from [Workshop](https://workshop.nexteverything.io/shopping) using `node scripts/shopping.mjs save workshop-shopping.json`. To replace a profile, preserve unchanged settings and append the current revision. For deletion use `node scripts/shopping.mjs clear REVISION`. Read again on conflict. Never inspect credentials. The file is private to the OS user and Workshop home on macOS or Linux. It persists independently of the trial. A browser save alone does not affect the CLI.
+
+- The cart CLI automatically uses saved settings for files and stdin. `--demo` is isolated. Pass `--no-profile` before the file to skip reading the local profile. An explicit `shopping` object overrides local settings for one basket. Its optional fields are `destination`, `memberships`, `preferredSellers`, `deliveryMethods` and `maxDeliveryDays` (0–365 calendar days). Leave unknown preferences unset. An explicit basket membership overrides a saved one. Check country conflicts with the user.
+- Sellers can be exact distributor IDs or profile IDs. Preferences break delivered-price ties. Report `preferredOnly` and `premiumForPreferred` as alternatives. Each shipping row can specify `deliveryMethod` (locker, point, courier) and `deliveryDays` (upper bound including dispatch and transit). A restricted method or deadline requires matching evidence. Never assume missing times are zero. With a deadline, specify `waitDays` before ordering after an incoming delivery. Check `confirm_wait`, `wait_too_long` and `deliveryChecks`. Do not send preferences to parts suppliers.
+
 ## Apply shipping rules and memberships
 
 Use `node scripts/shipping.mjs` to read the [reviewed PL terms](references/shipping.json) with sources and expiry. Pipe `node scripts/shipping.mjs --example | node scripts/cart.mjs -` to try fictional offers. These commands do not visit shops or inspect accounts.

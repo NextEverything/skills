@@ -5,6 +5,7 @@ import { pathToFileURL } from 'node:url'
 import { plan } from './plan.mjs'
 import { lookup } from './component.mjs'
 import { sourceLines } from './source.mjs'
+import { withPreferences } from './preferences.mjs'
 import { shippingRules } from './shipping.mjs'
 
 const scale=1_000_000
@@ -36,7 +37,7 @@ function normalize(lines,input,now){
   check(lines.length>0&&lines.length<=100&&bySku.size===lines.length)
   const vendors=new Set()
   for(const s of shipping){
-    check(fields(s,['distributor','fee','freeFrom','minimum','profile','method','confirmed'])&&
+    check(fields(s,['distributor','fee','freeFrom','minimum','profile','method','confirmed','deliveryMethod','deliveryDays'])&&
       label(s.distributor)&&!vendors.has(s.distributor))
     vendors.add(s.distributor)
     for(const k of ['fee','freeFrom','minimum'])if(s[k]!==undefined)money(s[k],true)
@@ -47,7 +48,11 @@ function normalize(lines,input,now){
     const fee=s.fee===null?null:money(s.fee,true),minimum=money(s.minimum??0,true)
     const freeFrom=s.freeFrom===undefined?null:money(s.freeFrom,true)
     const memberFrom=s.memberFrom===undefined?null:money(s.memberFrom,true)
-    shops.set(s.distributor,{fee,minimum,freeFrom,memberFrom,rule:s.rule,
+    const favorites=input.shopping?.preferredSellers??[]
+    const preferred=favorites.includes(s.distributor)||Boolean(s.rule?.profile&&favorites.includes(s.rule.profile))
+    const rule={...s.rule,...(s.deliveryMethod?{deliveryMethod:s.deliveryMethod}:{}),
+      ...(s.deliveryDays!==undefined?{deliveryDays:s.deliveryDays}:{}),...(favorites.length?{preferred}:{})}
+    shops.set(s.distributor,{fee,minimum,freeFrom,memberFrom,rule,
       cap:Math.max(minimum,freeFrom??0,memberFrom??0)})
   }
   check(Array.isArray(extraPieces)&&extraPieces.length<=100)
@@ -223,15 +228,16 @@ function tariff(s,value,ineligible){
   return {postage,limit,remaining,reason}
 }
 function charge(state,shops,unknown){
-  let shipping=0
+  let shipping=0,nonPreferred=0
   for(const [id,value] of state.totals)if(value<shops.get(id).minimum)return null
   let incomplete=false
   for(const [id,value] of state.totals){
+    if(shops.get(id).rule.preferred===false)nonPreferred++
     const {postage}=tariff(shops.get(id),value,state.ineligible.has(id))
     if(postage===null){unknown?.add(id);incomplete=true;continue}
     shipping=checked(shipping+postage)
   }
-  return incomplete?null:{...state,shipping,total:checked(state.parts+shipping)}
+  return incomplete?null:{...state,shipping,nonPreferred,total:checked(state.parts+shipping)}
 }
 function describe(state,shops){
   if(!state)return null
@@ -256,7 +262,7 @@ function describe(state,shops){
   return {total:amount(state.total),parts:amount(state.parts),shipping:amount(state.shipping),
     supplierCount:packages.size,extraPieces:state.extra,orders:[...packages.values()]}
 }
-const byPrice=(a,b)=>a.total-b.total||a.totals.size-b.totals.size||a.extra-b.extra
+const byPrice=(a,b)=>a.total-b.total||a.nonPreferred-b.nonPreferred||a.totals.size-b.totals.size||a.extra-b.extra
 const byCount=(a,b)=>a.totals.size-b.totals.size||byPrice(a,b)
 const byParts=(a,b)=>a.parts-b.parts||a.extra-b.extra
 function solve(rows,shops,maxSuppliers,budget){
@@ -290,6 +296,7 @@ function solve(rows,shops,maxSuppliers,budget){
   const finals=states.map(s=>charge(s,shops,unknown)).filter(Boolean)
   const best=finals.sort(byPrice)[0],fewest=finals.sort(byCount)[0]
   // Show the cheapest single-shop receipts to make a close call auditable.
+  const preferred=finals.filter(s=>!s.nonPreferred).sort(byPrice)[0]
   const singles=new Map()
   for(const candidate of finals){
     if(candidate.totals.size!==1)continue
@@ -301,7 +308,11 @@ function solve(rows,shops,maxSuppliers,budget){
     }
   }
   const naive=best&&baseline.totals.size<=maxSuppliers?charge(baseline,shops):null
-  return {shippingToConfirm:[...unknown],cheapest:describe(best,shops),singleSupplierTotals:[...singles.values()],fewestSuppliers:describe(fewest,shops),
+  return {shippingToConfirm:[...unknown],
+    ...([...shops.values()].some(s=>s.rule.preferred!==undefined)?{
+      preferredOnly:describe(preferred,shops),
+      premiumForPreferred:preferred&&best&&!budget.limited?amount(preferred.total-best.total):null}:{}),
+    cheapest:describe(best,shops),singleSupplierTotals:[...singles.values()],fewestSuppliers:describe(fewest,shops),
     cheapestLines:naive?{parts:amount(naive.parts),shipping:amount(naive.shipping),total:amount(naive.total),supplierCount:naive.totals.size}:null,
     savingsVsCheapestLines:naive&&best&&!budget.limited?amount(naive.total-best.total):null,
     premiumForFewest:best&&!budget.limited?amount(fewest.total-best.total):null}
@@ -309,7 +320,26 @@ function solve(rows,shops,maxSuppliers,budget){
 
 function scenario(lines,data,input,when,now){
   const {available,shops,extras}=data
-  const needs=[],unresolved=[],rows=[]
+  const needs=[],unresolved=[],rows=[],deliveryChecks=[]
+  const prefs=input.shopping??{},max=prefs.maxDeliveryDays
+  const waits=when==='afterDelivery'&&lines.some(l=>l.purchaseNeeded!==null&&l.missing>l.purchaseNeeded)
+  const delay=waits?input.waitDays:0
+  const missingWait=max!==undefined&&waits&&delay===undefined
+  const lateWait=waits&&max!==undefined&&delay>max
+  const skipped=new Map()
+  for(const [id,shop] of shops){
+    const {deliveryMethod,deliveryDays,method}=shop.rule
+    let reason
+    if(prefs.deliveryMethods&&!prefs.deliveryMethods.includes(deliveryMethod)){
+      const anyPickup=method==='pickup'&&prefs.deliveryMethods.includes('point')&&prefs.deliveryMethods.includes('locker')
+      if(!anyPickup)reason=deliveryMethod||method==='pickup'&&!prefs.deliveryMethods.some(m=>m!=='courier')?'method_excluded':'confirm_method'
+    }
+    if(!reason&&max!==undefined){
+      if(deliveryDays===undefined)reason='confirm_delivery_days'
+      else if(deliveryDays+delay>max)reason='delivery_too_late'
+    }
+    if(reason)skipped.set(id,reason)
+  }
   const budget={left:50000,limited:false}
   for(const line of lines){
     const need=when==='today'?line.missing:line.purchaseNeeded
@@ -318,14 +348,25 @@ function scenario(lines,data,input,when,now){
     if(need===0)continue
     needs.push({sku,need})
     if(need===null){unresolved.push({sku,reason:'unknown_stock'});continue}
-    const offers=available.get(sku)??[]
+    const offers=(available.get(sku)??[]).filter(o=>{
+      const reason=skipped.get(o.distributor)
+      if(!reason)return true
+      deliveryChecks.push({sku,distributor:o.distributor,reason})
+      return false
+    })
     const options=choices(offers,need,extras.get(sku)??0,input.allowSplit!==false,budget)
     if(!options.length){
-      const reasons=[...new Set([...data.excluded,...data.warnings].filter(x=>x.sku===sku&&x.reason!=='check_specifications').map(x=>x.reason))]
+      const reasons=[...new Set([...data.excluded,...data.warnings,...deliveryChecks].filter(x=>x.sku===sku&&x.reason!=='check_specifications').map(x=>x.reason))]
       unresolved.push({sku,reason:offers.length?'insufficient_stock_or_reprice':reasons.length===1?reasons[0]:'no_eligible_offer'})
     }else rows.push(options)
   }
+  if(missingWait||lateWait){
+    return {status:missingWait?'confirm_wait':'wait_too_long',complete:false,optimal:false,needs,unresolved,
+      deliveryChecks,shippingToConfirm:[],requests:[],cheapest:null,fewestSuppliers:null,partial:null,
+      savingsVsCheapestLines:null}
+  }
   const result=solve(rows,shops,input.maxSuppliers??50,budget)
+  for(const x of deliveryChecks)if(x.reason.startsWith('confirm_')&&!result.shippingToConfirm.includes(x.distributor))result.shippingToConfirm.push(x.distributor)
   const complete=!unresolved.length&&Boolean(result.cheapest)
   const pending=new Set(needs.map(n=>n.sku))
   for(const x of data.excluded){
@@ -336,6 +377,7 @@ function scenario(lines,data,input,when,now){
   if(uncertain){
     result.savingsVsCheapestLines=null
     result.premiumForFewest=null
+    if(result.preferredOnly)result.premiumForPreferred=null
   }
   const status=budget.limited?'search_limit':!needs.length?'covered':unresolved.length?'incomplete':
     uncertain?'confirm_shipping':
@@ -352,19 +394,21 @@ function scenario(lines,data,input,when,now){
       shippingToConfirm:other.shippingToConfirm,subscriptionCostsIncluded:false}
   }
   const {requests}=sourceLines(lines,input.mapping??[],input.results,input.terms,when,now)
-  return {status,complete,optimal:complete&&!budget.limited&&!uncertain,needs,unresolved,requests,shippingToConfirm:result.shippingToConfirm,
+  return {status,complete,optimal:complete&&!budget.limited&&!uncertain,deliveryChecks,needs,unresolved,requests,shippingToConfirm:result.shippingToConfirm,
     ...(complete?result:{cheapest:null,fewestSuppliers:null,savingsVsCheapestLines:null,
       partial:rows.length&&result.cheapest?result.cheapest:null,partialSingleSupplierTotals:rows.length?result.singleSupplierTotals:[]})}
 }
 
 export function cartLines(lines,input,now=Date.now()){
-  check(fields(input,['destination','memberships','shipping','listings','currency','maxSuppliers','allowSplit','extraPieces','when','results','mapping','terms']))
+  if(input.shopping!==undefined)input=withPreferences(input,input.shopping)
+  check(input.waitDays===undefined||count(input.waitDays,0)&&input.waitDays<=730)
+  check(fields(input,['shopping','waitDays','destination','memberships','shipping','listings','currency','maxSuppliers','allowSplit','extraPieces','when','results','mapping','terms']))
   check(input.maxSuppliers===undefined||count(input.maxSuppliers))
   check(input.allowSplit===undefined||typeof input.allowSplit==='boolean')
   const when=input.when===undefined?'both':input.when
   check(['both','today','afterDelivery'].includes(when))
   const data=normalize(lines,input,now)
-  const report={...flags,currency:input.currency,...(input.destination?{destination:input.destination}:{}),excluded:data.excluded,warnings:data.warnings,
+  const report={...flags,...(input.shopping?{shoppingProfileApplied:true}:{}),currency:input.currency,...(input.destination?{destination:input.destination}:{}),excluded:data.excluded,warnings:data.warnings,
     note:'Alternatives, never additive. Only eligible offers and selected shipping rules. Existing memberships only, no subscription fees. Taxes, assembly and import costs excluded unless already included. Verify before purchase.'}
   for(const timing of ['today','afterDelivery']){
     if(when==='both'||when===timing)report[timing]=scenario(lines,data,input,timing,now)
@@ -390,16 +434,24 @@ export function demoInput(now=Date.now()){
 }
 if(process.argv[1]&&pathToFileURL(realpathSync(process.argv[1])).href===import.meta.url){
   try{
-    const [arg,...rest]=process.argv.slice(2)
+    const args=process.argv.slice(2)
+    const skip=args[0]==='--no-profile'
+    if(skip)args.shift()
+    const [arg,...rest]=args
     if(!arg||rest.length)throw Error()
     if(arg==='--example')console.log(JSON.stringify(demoInput(),null,2))
     else{
       const demo=arg==='--demo'
       const input=demo?demoInput():JSON.parse(readFileSync(arg==='-'?0:arg,'utf8'))
+      if(!demo&&!skip&&input.shopping===undefined){
+        const {readShopping}=await import('./shopping.mjs')
+        const {profile}=readShopping()
+        if(profile)input.shopping=profile
+      }
       console.log(JSON.stringify({demo,...cart(input)},null,2))
     }
   }catch{
-    console.error(JSON.stringify({...flags,error:'Use --demo, --example, FILE.json or -. Check bill, unique listings, sale units and shipping rules.'}))
+    console.error(JSON.stringify({...flags,error:'Use --demo, --example, [--no-profile] FILE.json or -. Check destination, profile, listings, units and shipping.'}))
     process.exitCode=1
   }
 }

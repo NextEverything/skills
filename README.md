@@ -12,6 +12,10 @@ npx skills add NextEverything/skills
 
 The domain installer `npx skills add nexteverything.io` also provides the component catalog and stock planner. Check for `scripts/cart.mjs` before comparing whole carts. Install from one source. Add `--list` to preview. Review the [skill](skills/next-everything/SKILL.md) and [planner](skills/next-everything/scripts/plan.mjs) before installing. Choose the agent and scope in the installer. If you already have a custom skill named next-everything, check for conflicts before replacing it.
 
+## Workshop shopping profile
+
+[Save a profile](https://workshop.nexteverything.io/shopping) for your browser or use the local Workshop editor on macOS and Linux. A profile holds only destination country, delivery choices, preferred suppliers, membership settings and a deadline. See [the agent instructions](skills/next-everything/SKILL.md#reuse-a-workshop-shopping-profile). The basket CLI automatically reads a saved local profile unless you pass `--no-profile`. No signup, inventory read or purchase is required.
+
 ## Delivery thresholds, Smart! and Prime
 
 Use [the Polish shipping catalog](skills/next-everything/references/shipping.json) to compare Kamami, Botland, direct DigiKey, eligible Mouser orders, Allegro Smart! and Amazon Prime. Programs are off by default. A qualifying seller, method, active plan and item eligibility matter. [Agent instructions](skills/next-everything/SKILL.md#apply-shipping-rules-and-memberships).
