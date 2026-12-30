@@ -1,7 +1,7 @@
 ---
 name: next-everything
 license: MIT
-description: Check hardware dimensions and conflicting component specs before CAD, plan a build from a BOM, stock, reservations and incoming parts, calculate missing supplier packs or compare get_part offers for shortages. Use for robotics, servos, microcontroller boards, workshop inventory and 3D print projects. Includes an offline parts reference and planner.
+description: Check hardware dimensions and conflicting component specs before CAD, plan a build from a BOM, stock, reservations and incoming parts, or optimize a whole shopping cart using get_part offers, shipping thresholds, price breaks, stock and order multiples. Use for robotics, servos, microcontroller boards, workshop inventory and 3D print projects. Includes an offline parts reference and planner.
 ---
 
 # Next Everything
@@ -47,6 +47,16 @@ node scripts/plan.mjs /path/to/plan.json
 - onHand includes reserved stock. reserved means unavailable to this job. incomingFree is confirmed, usable inbound stock for this job only. Both default to zero when absent. Check these assumptions. Do not mix in possible recoveries from older projects.
 - Supply pack only when the supplier quantity is known. Omit onHand to flag an unknown count. Report today's deficit separately from the shortage remaining after delivery. Use packsAfterDelivery only when waiting is acceptable. The example needs six more screws today, four after delivery, or one bag of five after delivery.
 - To compare revisions, run both against the same snapshot with confirmed purchases counted once. Report added and removed needs and any changes in whole packs. Check actual fit before substituting a similar item.
+
+## Optimize a shopping cart
+
+Use `node scripts/cart.mjs --demo` for a fictional order or `node scripts/cart.mjs --example` to print its input. Pass a local JSON file or pipe JSON to `node scripts/cart.mjs -`. These scripts do not contact sellers. Read `today` and `afterDelivery` as alternatives. Choose the scenario that meets the deadline.
+
+- Supply `plan` as above, one `currency` and a `shipping` array with one row per seller. Example row: `{"distributor":"A","fee":9,"freeFrom":25,"minimum":0}`. All money is in major units of the same currency. Only use rates for the actual destination and sales channel. Use zero only for confirmed free shipping. Merchandise minima and free shipping thresholds apply once per shop.
+- For electronic parts, include the same verified `mapping`, `results` and `terms` described below. Keep prices for one scenario in the same file. Use `when` set to `today` or `afterDelivery` for a quantity-specific response. A consistent USD price ladder also permits other quantities. Send only authorized `requests` arguments. Never send the cart itself.
+- Add other exact matches to `listings` only after verifying the variant, stock and unit. Use the example shape. Replace every fictional value and timestamp before using it. One `unitPrice` is the price per sale unit at all quantities. Replace it with `"priceBreaks":[{"qty":1,"unitPrice":2},{"qty":10,"unitPrice":1.5}]` for all-units tiers. Stock, MOQ, order multiples and tiers count sale units. `piecesPerUnit` maps each sale unit to inventory units. `updated` is an ISO timestamp with time zone. Never fabricate freshness, fees or pack sizes. Use one unique seller SKU per listing. Do not mix prices with different tax bases or channels that cannot be ordered together.
+- By default a line can split across listings to cover a shortage. Use `allowSplit:false` for one listing per line, `maxSuppliers:1` for a single seller or another positive limit. Only required rounding and a cheaper or equal-cost volume tier can add extra pieces by default. To test voluntary top-ups on needed lines, supply `"extraPieces":[{"sku":"M3","max":3}]`. Mandatory pack rounding still applies. Never add filler products or substitute an unverified part.
+- Report `cheapest`, `fewestSuppliers`, shipping, excess pieces, unresolved lines, `excluded` and `warnings`. Compare with `cheapestLines` including its freight. Describe a basket as optimal only for the supplied eligible options when `optimal` is true. On `search_limit`, narrow the seller list or disable splits before claiming an optimum. `partial` is never a full order total. Missing stock, a price, or shipping evidence requires review. Prices older than 24 hours need refreshing. Taxes, import, assembly and handling are excluded unless already included.
 
 ## Price only the missing pieces
 

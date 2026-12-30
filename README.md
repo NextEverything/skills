@@ -4,13 +4,34 @@ Find out what you can build today, what is already on the way and how many packs
 
 ## Install
 
-For the latest version with supplier comparisons, run this from a project directory.
+For the latest version with whole-cart optimization, run this from a project directory.
 
 ```sh
 npx skills add NextEverything/skills
 ```
 
-The domain installer `npx skills add nexteverything.io` also provides the component catalog and stock planner. Check for `scripts/source.mjs` before using the supplier comparison. Install from one source. Add `--list` to preview. Review the [skill](skills/next-everything/SKILL.md) and [planner](skills/next-everything/scripts/plan.mjs) before installing. Choose the agent and scope in the installer. If you already have a custom skill named next-everything, check for conflicts before replacing it.
+The domain installer `npx skills add nexteverything.io` also provides the component catalog and stock planner. Check for `scripts/cart.mjs` before comparing whole carts. Install from one source. Add `--list` to preview. Review the [skill](skills/next-everything/SKILL.md) and [planner](skills/next-everything/scripts/plan.mjs) before installing. Choose the agent and scope in the installer. If you already have a custom skill named next-everything, check for conflicts before replacing it.
+
+## Compare whole carts
+
+A shop sells four plates for 12 PLN. Another sells two bags of screws for 8 PLN. Buying the cheapest lines separately adds 15 PLN in shipping. Buying everything from the first shop qualifies for free shipping and saves 9 PLN.
+
+| Fictional example | Cheapest lines with freight | Best basket | Saving |
+| --- | ---: | ---: | ---: |
+| Build today | 35 PLN | 26 PLN at A | 9 PLN |
+| Wait for five screws | 31 PLN | 24 PLN at B | 7 PLN |
+
+From the repository root, try the [offline optimizer](skills/next-everything/scripts/cart.mjs) with Node.js 22+.
+
+```sh
+node skills/next-everything/scripts/cart.mjs --demo
+node skills/next-everything/scripts/cart.mjs --example
+node skills/next-everything/scripts/cart.mjs my-basket.json
+```
+
+[Input guide and result fields](skills/next-everything/SKILL.md#optimize-a-shopping-cart). Compare the lowest cost with the fewest sellers. Known stock, MOQ, pack sizes, order increments, price tiers and shipping are considered together. Each shipment incurs its own fee once. Missing items leave the full price unset. A partial estimate covers only the priced lines.
+
+The solver enumerates permitted allocations per item, then combines them while retaining the cheapest equivalent store subtotals. It tracks progress up to each store’s last threshold. Limits of 100 bill lines, 50 sellers, 32 offers per line, 50,000 quantity steps, 12,000 states per stage and 500,000 state transitions keep work bounded. `search_limit` disables the optimality claim. The [test suite](test/cart.test.mjs) cross-checks 400 small baskets against exhaustive enumeration.
 
 ## Compare supplier offers for a shortage
 
